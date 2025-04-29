@@ -25,7 +25,7 @@ API написанный на Rust с помощью libloading использу
 ![Extern C](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/pp1.png)
 ![Extern C](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/pp2.png)
 
-`std::map<DWORD, double> GetGpuUsagePerProcess() {
+```std::map<DWORD, double> GetGpuUsagePerProcess() {
     std::map<DWORD, double> gpuUsageMap;
     std::string result;
     std::array<char, 512> buffer;
@@ -147,7 +147,7 @@ const char* PrintProcessInfo() {
     char* output = new char[result.size() + 1];
     strcpy_s(output, result.size() + 1, result.c_str());
     return output;
-}`
+}```
 
 Тест:
 [код теста]
