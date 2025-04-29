@@ -25,143 +25,31 @@ API написанный на Rust с помощью libloading использу
 ![Extern C](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/pp1.png)
 ![Extern C](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/pp2.png)
 
-```std::map<DWORD, double> GetGpuUsagePerProcess() {
-    std::map<DWORD, double> gpuUsageMap;
-    std::string result;
-    std::array<char, 512> buffer;
-
-    std::istringstream stream(result);
-    std::string line;
-    std::regex regex(R"(pid_(\d+)_.*\|([\d.]+))");
-
-    while (std::getline(stream, line)) {
-        std::smatch match;
-        if (std::regex_search(line, match, regex)) {
-            DWORD pid = std::stoi(match[1].str());
-            double usage = std::stod(match[2].str());
-            gpuUsageMap[pid] += usage;
-        }
-    }
-
-    return gpuUsageMap;
-}
-
-
-const char* PrintProcessInfo() {
-    DWORD aProcesses[1024], cbNeeded, cProcesses;
-    std::string result;
-
-    if (!EnumProcesses(aProcesses, sizeof(aProcesses), &cbNeeded))
-        return "";
-
-    cProcesses = cbNeeded / sizeof(DWORD);
-    auto gpuUsageMap = GetGpuUsagePerProcess();
-
-    FILETIME idleTime, kernelTime1, userTime1;
-    GetSystemTimes(&idleTime, &kernelTime1, &userTime1);
-
-    std::map<DWORD, FILETIME> procKernelTimes1, procUserTimes1;
-
-    for (DWORD i = 0; i < cProcesses; i++) {
-        DWORD processID = aProcesses[i];
-        if (processID == 0) continue;
-
-        HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, processID);
-        if (!hProcess) continue;
-
-        FILETIME ct, et, kt, ut;
-        if (GetProcessTimes(hProcess, &ct, &et, &kt, &ut)) {
-            procKernelTimes1[processID] = kt;
-            procUserTimes1[processID] = ut;
-        }
-        CloseHandle(hProcess);
-    }
-
-    std::this_thread::sleep_for(std::chrono::seconds(1));
-
-    FILETIME kernelTime2, userTime2;
-    GetSystemTimes(&idleTime, &kernelTime2, &userTime2);
-
-    for (DWORD i = 0; i < cProcesses; i++) {
-        DWORD processID = aProcesses[i];
-        if (processID == 0) continue;
-
-        wchar_t szProcessName[MAX_PATH] = L"<unknown>";
-        HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, processID);
-        if (!hProcess) continue;
-
-        HMODULE hMod;
-        DWORD cbNeededModule;
-        if (EnumProcessModules(hProcess, &hMod, sizeof(hMod), &cbNeededModule)) {
-            GetModuleBaseNameW(hProcess, hMod, szProcessName,
-                sizeof(szProcessName) / sizeof(wchar_t));
-        }
-
-        PROCESS_MEMORY_COUNTERS pmc;
-        if (GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc))) {
-            result += std::to_string(floor((float)pmc.WorkingSetSize / 104857.6) / 10);
-            result.erase(result.find_last_not_of('0') + 1, std::string::npos);
-            result.erase(result.find_last_not_of('.') + 1, std::string::npos);
-            result += ":";
-        }
-
-        FILETIME ct, et, kt2, ut2;
-        if (GetProcessTimes(hProcess, &ct, &et, &kt2, &ut2) &&
-            procKernelTimes1.find(processID) != procKernelTimes1.end()) {
-
-            ULONGLONG kernelDiff = (*(ULONGLONG*)&kt2 - *(ULONGLONG*)&procKernelTimes1[processID]);
-            ULONGLONG userDiff = (*(ULONGLONG*)&ut2 - *(ULONGLONG*)&procUserTimes1[processID]);
-            ULONGLONG procTotal = kernelDiff + userDiff;
-
-            ULONGLONG sysTotal = (*(ULONGLONG*)&kernelTime2 - *(ULONGLONG*)&kernelTime1) +
-                (*(ULONGLONG*)&userTime2 - *(ULONGLONG*)&userTime1);
-            double cpuUsage = (procTotal * 100.0) / sysTotal;
-            result += std::to_string(floor(cpuUsage * 10) / 10);
-            result.erase(result.find_last_not_of('0') + 1, std::string::npos);
-            result.erase(result.find_last_not_of('.') + 1, std::string::npos);
-            result += ":";
-        }
-
-        double gpuUsage = gpuUsageMap.count(processID) ? gpuUsageMap[processID] : 0.0;
-        result += std::to_string(floor(gpuUsage * 10) / 10);
-        result.erase(result.find_last_not_of('0') + 1, std::string::npos);
-        result.erase(result.find_last_not_of('.') + 1, std::string::npos);
-        result += ":";
-
-        int size = WideCharToMultiByte(CP_UTF8, 0, szProcessName, -1, nullptr, 0, nullptr, nullptr);
-        std::string processName;
-        if (size > 0) {
-            std::vector<char> buffer(size);
-            WideCharToMultiByte(CP_UTF8, 0, szProcessName, -1, buffer.data(), size, nullptr, nullptr);
-            processName = buffer.data();
-        }
-        else {
-            processName = "<unknown>";
-        }
-
-        result += processName + ":" + std::to_string(processID) + ";";
-        
-        CloseHandle(hProcess);
-    }
-
-    char* output = new char[result.size() + 1];
-    strcpy_s(output, result.size() + 1, result.c_str());
-    return output;
-}```
-
 Тест:
-[код теста]
+
+![Test1](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/test1.png)
+
 Вывод:
-[вывод]
+
+![Test1 Output](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/test1o.png)
+
 ### 2.2 Завершение процесса.
-Функция завершения процесса реализована тоже как функция DLL, она написана на C++, принимает PID процесса и возвращает True - если он завершён или False - если возникла какая-то ошибка:
-[extern C]
+Функция завершения процесса принимает PID процесса и возвращает true - если он завершён или false - если возникла какая-то ошибка:
+
+![Test1 Output](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/kp2.png)
+
 Реализована следующим образом:
-[код функции]
+
+![Test1 Output](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/kp1.png)
+
 Тест:
-[код теста]
+
+![Test1](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/test2.png)
+
 Результат:
-[вывод]
+
+![Test1 Output](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/test2o.png)
+
 (Фотошоп был убит)
 ##3. Анализ продукта с точки зрения потребителя.
 С точки зрения потребителя продукт неудобен в использовании и требует доработки в виде его реализации как полноценного приложения без зависимостей. Продукт не очень удобен для ведения и анализа статистики информации о процессах. Интерфейс сырой, недоделанный, нет тёмной темы. Но продукт своего рода сайт, у чего есть свои плюсы. Он может давать актуальную информацию о процессах асинхронно.
