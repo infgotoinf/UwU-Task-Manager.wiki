@@ -28,8 +28,7 @@ WebView2 съедает порядка 200+мб оперативки, тогда
 
 Реализована следующим образом:
 
-![Extern C](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/pp1.png)
-![Extern C](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/pp2.png)
+
 
 Тест:
 
