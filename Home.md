@@ -12,12 +12,12 @@ API написанный на Rust с помощью libloading использу
 ![UML диаграмма](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/UML.png)
 
 ### 1.2 Интерфейс.
-Интерфейс приложения написан на HTML, CSS и TypeScript:
+Интерфейс приложения написан на HTML, CSS и TypeScript. Есть только одна страница:
 
 ![Интерфейс приложения](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/interface.png)
 
 Данные обновляются асинхронно.
-Все кнопки прекрасно работают и принцип из работы описан в [юзер гайде](https://github.com/infgotoinf/UwU-Task-Manager/tree/main).
+Все кнопки прекрасно работают и принцип их работы описан в [юзер гайде](https://github.com/infgotoinf/UwU-Task-Manager/tree/main).
 ## 2. Нагрузка и потребление приложения.
 
 ![Приложение в диспетчере задач](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/usage.png)
