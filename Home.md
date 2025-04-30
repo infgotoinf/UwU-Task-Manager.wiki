@@ -7,6 +7,10 @@ DLL написанная на C++ осуществляет работу с пр�
 ![Используемые библиотеки](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/libs.png)
 
 API написанный на Rust с помощью libloading использует функции из DLL. Фронтенд приложения написанный на HTML, CSS и Ts преображает полученные данные в читаемый вид.
+Также принцип работы приложения может быть представлен в виде UML диаграммы:
+
+![UML диаграмма](https://github.com/infgotoinf/UwU-Task-Manager/blob/main/wiki/UML.png)
+
 ### 1.2 Интерфейс.
 Интерфейс приложения написан на HTML, CSS и TypeScript:
 
